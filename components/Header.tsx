@@ -2,10 +2,11 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { Button } from '@/components/Button'
 import { openSquareBooking } from '@/components/SquareBookingWidget'
 import { SQUARE_GIFT_CARDS_URL } from '@/lib/siteLinks'
+import MobileMenu from '@/components/mobile-menu/LayersMenu'
 
 export function Header() {
   const pathname = usePathname()
@@ -13,6 +14,7 @@ export function Header() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const isHomepage = pathname === '/'
   const mobileMenuRef = useRef<HTMLDivElement>(null)
+  const closeMobileMenu = useCallback(() => setIsMobileMenuOpen(false), [])
 
   useEffect(() => {
     const handleScroll = () => {
@@ -30,7 +32,9 @@ export function Header() {
   // Close mobile menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (isMobileMenuOpen && mobileMenuRef.current && !mobileMenuRef.current.contains(event.target as Node)) {
+      const target = event.target as Element
+      if (target.closest?.('[data-mobile-menu]')) return // the menu itself, drawn outside the header
+      if (isMobileMenuOpen && mobileMenuRef.current && !mobileMenuRef.current.contains(target)) {
         setIsMobileMenuOpen(false)
       }
     }
@@ -135,48 +139,16 @@ export function Header() {
               <span className="text-xs font-accent uppercase tracking-wide">MENU</span>
             </button>
 
-            {/* Mobile Menu Dropdown */}
-            <div
-              className={`absolute top-full left-0 right-0 bg-cream shadow-lg border-t border-brownDeep/10 overflow-hidden transition-all duration-300 ease-out ${isMobileMenuOpen
-                ? 'max-h-[28rem] opacity-100'
-                : 'max-h-0 opacity-0'
-                }`}
-            >
-              <div className="py-4">
-                {navLinks.map((link, index) => {
-                  const className = `block px-6 py-3 text-sm font-accent uppercase tracking-wide transition-all duration-300 ${isActive(link.href)
-                    ? 'text-olive bg-cream/50 border-l-4 border-olive'
-                    : 'text-brownDeep hover:text-olive hover:bg-cream/30'
-                    }`
-                  const style = {
-                    animation: isMobileMenuOpen
-                      ? `slideIn 0.4s ease-out ${index * 0.05}s both`
-                      : 'none',
-                  }
-
-                  if (link.external) {
-                    return (
-                      <a
-                        key={link.href}
-                        href={link.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={className}
-                        style={style}
-                      >
-                        {link.label}
-                      </a>
-                    )
-                  }
-
-                  return (
-                    <Link key={link.href} href={link.href} className={className} style={style}>
-                      {link.label}
-                    </Link>
-                  )
-                })}
-              </div>
-            </div>
+            <MobileMenu
+              open={isMobileMenuOpen}
+              onClose={closeMobileMenu}
+              links={navLinks}
+              isActive={isActive}
+              onBook={() => {
+                closeMobileMenu()
+                openSquareBooking()
+              }}
+            />
           </div>
         </div>
       </nav>
