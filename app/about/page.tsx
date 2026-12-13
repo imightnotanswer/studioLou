@@ -7,6 +7,7 @@ export const metadata = {
   title: 'About | Greenpoint Facialist',
   description:
     'Learn about Greenpoint Facialist and Ashley Guttuso, New York State Licensed Aesthetician.',
+  alternates: { canonical: '/about' },
 }
 
 const neighborhoodSpots = [

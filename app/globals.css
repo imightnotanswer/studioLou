@@ -1,5 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -9,12 +7,11 @@
   :root {
     --font-presicav: 'Presicav', sans-serif;
     --font-acme-gothic: 'Acme Gothic SemiBold', sans-serif;
-    --font-figtree: 'Figtree', sans-serif;
-    --font-bricolage: 'Bricolage Grotesque', sans-serif;
-    --font-accent: 'Figtree', sans-serif;
   }
 
   body {
+    /* --font-figtree is set on <body> by next/font */
+    --font-accent: var(--font-figtree);
     @apply font-body text-brownDeep antialiased bg-cream;
   }
 
@@ -38,7 +35,7 @@
   }
 
   .leaflet-container {
-    font-family: 'Figtree', sans-serif;
+    font-family: var(--font-figtree), sans-serif;
   }
 
   .leaflet-popup.leaflet-popup-custom {

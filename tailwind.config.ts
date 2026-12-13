@@ -20,7 +20,7 @@ const config: Config = {
       },
       fontFamily: {
         heading: ["var(--font-presicav)", "var(--font-acme-gothic)", "sans-serif"],
-        body: ["var(--font-figtree)", "var(--font-bricolage)", "sans-serif"],
+        body: ["var(--font-figtree)", "sans-serif"],
         accent: ["var(--font-accent)", "sans-serif"],
       },
       borderRadius: {

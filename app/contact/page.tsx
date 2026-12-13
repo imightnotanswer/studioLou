@@ -4,6 +4,13 @@ import dynamic from 'next/dynamic'
 
 import studioImg from '@/app/assets/studio.jpg'
 
+export const metadata = {
+  title: 'Contact | Greenpoint Facialist',
+  description:
+    'Visit Greenpoint Facialist at 960 Manhattan Ave, 4th Floor, Brooklyn (inside Held Space), or get in touch at hello@greenpointfacialist.com.',
+  alternates: { canonical: '/contact' },
+}
+
 const NeighborhoodMap = dynamic(
   () => import('@/components/NeighborhoodMap').then((mod) => mod.NeighborhoodMap),
   { ssr: false }

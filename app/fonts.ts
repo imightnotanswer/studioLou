@@ -1,4 +1,5 @@
 import localFont from 'next/font/local'
+import { Figtree } from 'next/font/google'
 
 // Heading fonts - local files
 export const presicav = localFont({
@@ -15,10 +16,9 @@ export const acmeGothic = localFont({
   fallback: ['sans-serif'],
 })
 
-// Body fonts are imported via Google Fonts in globals.css
-// Accent font - using Figtree as fallback since Malila is not available
-// We'll define it in CSS using the imported Google Fonts
-export const accent = {
-  variable: '--font-accent',
-}
-
+// Body and accent font: Figtree, self-hosted by Next (one variable-weight file, no render-blocking request)
+export const figtree = Figtree({
+  subsets: ['latin'],
+  variable: '--font-figtree',
+  display: 'swap',
+})

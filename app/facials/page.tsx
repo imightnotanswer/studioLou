@@ -7,6 +7,7 @@ export const metadata = {
   title: 'Facials | Greenpoint Facialist',
   description:
     'Explore facial treatments at Greenpoint Facialist: The Edit, Restore Nano Infusion, Heaven + Earth, The Foundation, and The Essentials.',
+  alternates: { canonical: '/facials' },
 }
 
 const linkClass = 'text-olive underline underline-offset-2 hover:text-brownDeep transition-colors duration-200'

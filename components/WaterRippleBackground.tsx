@@ -1,12 +1,17 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import Image, { type StaticImageData } from 'next/image'
+import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
 
 // A small water simulation the pointer stirs, used to bend and light the hero photo.
 //
 // What keeps it instant: the pointer's path since the last frame is pressed into the water on the very
 // frame the pointer moved, with no easing or queue, and the first simulation step of that frame carries it.
+//
+// The photo itself is a plain responsive <Image> underneath, so it appears straight away and stays if
+// WebGL is missing or fails, or the visitor asks for reduced motion. The water loads that same file
+// (whatever size the browser picked, already cached) and fades in over it once it is ready.
 //
 // What keeps it crisp: the water runs at one texel per CSS pixel on every screen, the wave step stays
 // well inside its stability limit (so no moiré), and time is measured, so 60 Hz and 120 Hz screens
@@ -126,7 +131,7 @@ void main() {
 `
 
 type Props = {
-  imageSrc: string
+  image: StaticImageData
   className?: string
 
   focusY?: number
@@ -145,7 +150,7 @@ const DELTA_PER_60HZ = 1.4 // wave travel per 60 Hz frame
 const MAX_DELTA = 1.0 // per step; the scheme goes unstable at ~1.41
 
 export default function WaterRippleBackground({
-  imageSrc,
+  image,
   className,
   focusY = 0.65,
   focusX = 0.5,
@@ -154,18 +159,25 @@ export default function WaterRippleBackground({
   waveSpeed = 1.0,
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const [photoSrc, setPhotoSrc] = useState<string | null>(null) // the file the browser chose for the photo
 
   useEffect(() => {
     const container = containerRef.current
-    if (!container) return
+    if (!container || !photoSrc) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return // keep the still photo
 
-    const renderer = new THREE.WebGLRenderer({
-      antialias: false,
-      alpha: false,
-      depth: false,
-      stencil: false,
-      powerPreference: 'high-performance',
-    })
+    let renderer: THREE.WebGLRenderer
+    try {
+      renderer = new THREE.WebGLRenderer({
+        antialias: false,
+        alpha: false,
+        depth: false,
+        stencil: false,
+        powerPreference: 'high-performance',
+      })
+    } catch {
+      return // no WebGL: the still photo stays
+    }
     const dpr = Math.min(window.devicePixelRatio || 1, 2)
     renderer.setPixelRatio(dpr)
     Object.assign(renderer.domElement.style, {
@@ -174,8 +186,14 @@ export default function WaterRippleBackground({
       display: 'block',
       position: 'absolute',
       inset: '0',
+      opacity: '0',
+      transition: 'opacity 0.4s ease',
     })
     container.appendChild(renderer.domElement)
+    const onContextLost = () => {
+      renderer.domElement.style.opacity = '0' // fall back to the photo underneath
+    }
+    renderer.domElement.addEventListener('webglcontextlost', onContextLost)
 
     const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)
     const plane = new THREE.PlaneGeometry(2, 2)
@@ -215,9 +233,12 @@ export default function WaterRippleBackground({
       depthWrite: false,
     })
 
-    const imageTexture = new THREE.TextureLoader().load(imageSrc, (t) => {
+    const imageTexture = new THREE.TextureLoader().load(photoSrc, (t) => {
       const i = t.image as HTMLImageElement
       if (i?.naturalWidth) renderMaterial.uniforms.uImageAspect.value = i.naturalWidth / i.naturalHeight
+      requestAnimationFrame(() => {
+        renderer.domElement.style.opacity = '1'
+      })
     })
     imageTexture.minFilter = THREE.LinearMipmapLinearFilter
     imageTexture.magFilter = THREE.LinearFilter
@@ -394,10 +415,11 @@ export default function WaterRippleBackground({
       imageTexture.dispose()
       rtA.dispose()
       rtB.dispose()
+      renderer.domElement.removeEventListener('webglcontextlost', onContextLost)
       renderer.dispose()
       if (renderer.domElement.parentNode === container) container.removeChild(renderer.domElement)
     }
-  }, [imageSrc, focusX, focusY, distortionStrength, brushRadius, waveSpeed])
+  }, [photoSrc, focusX, focusY, distortionStrength, brushRadius, waveSpeed])
 
   return (
     <div
@@ -411,6 +433,20 @@ export default function WaterRippleBackground({
         pointerEvents: 'auto',
         touchAction: 'none', // drag paints water instead of scrolling
       }}
-    />
+    >
+      <Image
+        src={image}
+        alt=""
+        fill
+        priority
+        // the photo is cropped to cover: on screens taller than the photo is wide (phones) it is drawn
+        // about as wide as 1.5x the screen height, so ask for that, not just the screen width
+        sizes={`(max-aspect-ratio: ${image.width}/${image.height}) ${Math.ceil((image.width / image.height) * 100)}vh, 100vw`}
+        draggable={false}
+        onLoad={(e) => setPhotoSrc(e.currentTarget.currentSrc || e.currentTarget.src)}
+        // same crop as the water's cover maths (its focus is measured from the bottom)
+        style={{ objectFit: 'cover', objectPosition: `${focusX * 100}% ${(1 - focusY) * 100}%` }}
+      />
+    </div>
   )
 }

@@ -10,7 +10,7 @@ export default function HomeViewport() {
     <div className="w-full h-full overflow-hidden">
       <div className="relative w-full h-full overflow-hidden">
         <WaterRippleBackground
-          imageSrc={blackandwhite.src}
+          image={blackandwhite}
           focusY={0.68}
           distortionStrength={0.28}
           brushRadius={16}
