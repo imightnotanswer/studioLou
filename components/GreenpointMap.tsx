@@ -335,7 +335,7 @@ export function GreenpointMap({
                   onMouseLeave={() => onSpotHover?.(null)}
                   onClick={(e) => {
                     e.stopPropagation()
-                    if (!dragged.current) onSpotSelect?.(on ? null : sp.name)
+                    if (!dragged.current) onSpotSelect?.(sp.name)
                   }}
                 >
                   <circle cx={px(x)} cy={py(y)} r={16} fill="transparent" />

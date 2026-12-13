@@ -11,7 +11,7 @@ interface NeighborhoodGuideProps {
 }
 
 export default function NeighborhoodGuide({ spots }: NeighborhoodGuideProps) {
-    // hovered = a preview while the mouse is over a name or marker; pinned = clicked/tapped, stays until clicked again
+    // hovered = a preview while the mouse is over a name or marker; pinned = clicked/tapped, stays until another is picked
     const [hoveredSpot, setHoveredSpot] = useState<string | null>(null)
     const [pinnedSpot, setPinnedSpot] = useState<string | null>(null)
 
@@ -21,7 +21,8 @@ export default function NeighborhoodGuide({ spots }: NeighborhoodGuideProps) {
     }, [spots])
 
     const canHover = () => window.matchMedia('(hover: hover)').matches
-    const togglePin = (name: string | null) => setPinnedSpot((cur) => (name === null || cur === name ? null : name))
+    // a click always pins (clicking the same name again keeps it); clicking empty map clears it
+    const pin = (name: string | null) => setPinnedSpot(name)
     const shown = hoveredSpot ?? pinnedSpot
 
     return (
@@ -37,11 +38,11 @@ export default function NeighborhoodGuide({ spots }: NeighborhoodGuideProps) {
                                     role="button"
                                     tabIndex={0}
                                     aria-pressed={pinnedSpot === spot.name}
-                                    onClick={() => togglePin(spot.name)}
+                                    onClick={() => pin(spot.name)}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter' || e.key === ' ') {
                                             e.preventDefault()
-                                            togglePin(spot.name)
+                                            pin(spot.name)
                                         }
                                     }}
                                     onMouseEnter={() => canHover() && setHoveredSpot(spot.name)}
@@ -63,7 +64,7 @@ export default function NeighborhoodGuide({ spots }: NeighborhoodGuideProps) {
                         studio="marker"
                         activeSpot={shown}
                         onSpotHover={(name) => (name === null || canHover()) && setHoveredSpot(name)}
-                        onSpotSelect={togglePin}
+                        onSpotSelect={pin}
                     />
                 </div>
             </div>
