@@ -82,6 +82,9 @@ export function GreenpointMap({
   const svgRef = useRef<SVGSVGElement | null>(null)
   const [view, setView] = useState<View>({ s: 1, tx: 0, ty: 0 })
   const [animate, setAnimate] = useState(false)
+  // About page: the studio marker shows its address card on hover, or stays open after a click/tap
+  const [studioHover, setStudioHover] = useState(false)
+  const [studioPinned, setStudioPinned] = useState(false)
   const [box, setBox] = useState<Box>({ x: 0, y: 0, w: W, h: H, k: 1 })
   const boxRef = useRef(box)
   const viewRef = useRef(view)
@@ -237,7 +240,9 @@ export function GreenpointMap({
           zoomAt(s * 2, ux, uy, true)
         }}
         onClick={() => {
-          if (!dragged.current) onSpotSelect?.(null)
+          if (dragged.current) return
+          onSpotSelect?.(null)
+          setStudioPinned(false)
         }}
       >
         <rect width={W} height={H} fill={WATER} />
@@ -355,19 +360,46 @@ export function GreenpointMap({
               const [x, y] = map.studio
               const X = px(x)
               const Y = py(y)
+              const showCard = studio === 'card' || studioHover || studioPinned
+              // card above and to the right of the marker, kept inside the visible map
+              const cardW = 196
+              const cardX = Math.min(Math.max(X + 18, box.x + 12), box.x + box.w - 12 - cardW)
+              const cardY = Y - 58 < box.y + 12 ? Y + 14 : Y - 58
+              const card = (
+                <g transform={`translate(${cardX} ${cardY})`}>
+                  <rect width={cardW} height={50} rx={25} fill={BROWN} />
+                  <text x={98} y={22} textAnchor="middle" fontSize={14} fontWeight={600} fill={LAND} letterSpacing={0.4}>
+                    Greenpoint Facialist
+                  </text>
+                  <text x={98} y={38} textAnchor="middle" fontSize={10.5} fill={LAND} fillOpacity={0.8} letterSpacing={0.8}>
+                    960 MANHATTAN AVE · 4TH FL
+                  </text>
+                </g>
+              )
+              if (studio === 'card') {
+                return (
+                  <g>
+                    <circle cx={X} cy={Y} r={9} fill={BROWN} stroke={LAND} strokeWidth={3} />
+                    {card}
+                  </g>
+                )
+              }
               return (
-                <g>
-                  <circle cx={X} cy={Y} r={studio === 'card' ? 9 : 7} fill={BROWN} stroke={LAND} strokeWidth={3} />
-                  {studio === 'card' ? (
-                    <g transform={`translate(${X + 18} ${Y - 58})`}>
-                      <rect width={196} height={50} rx={25} fill={BROWN} />
-                      <text x={98} y={22} textAnchor="middle" fontSize={14} fontWeight={600} fill={LAND} letterSpacing={0.4}>
-                        Greenpoint Facialist
-                      </text>
-                      <text x={98} y={38} textAnchor="middle" fontSize={10.5} fill={LAND} fillOpacity={0.8} letterSpacing={0.8}>
-                        960 MANHATTAN AVE · 4TH FL
-                      </text>
-                    </g>
+                <g
+                  className="cursor-pointer"
+                  onMouseEnter={() => setStudioHover(true)}
+                  onMouseLeave={() => setStudioHover(false)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    if (!dragged.current) setStudioPinned(true)
+                  }}
+                >
+                  <circle cx={X} cy={Y} r={16} fill="transparent" />
+                  <circle cx={X} cy={Y} r={showCard ? 9 : 7} fill={BROWN} stroke={LAND} strokeWidth={3} />
+                  {showCard ? (
+                    <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" aria-label="Directions to Greenpoint Facialist, 960 Manhattan Ave, 4th floor">
+                      {card}
+                    </a>
                   ) : (
                     <text
                       x={X + 13}
