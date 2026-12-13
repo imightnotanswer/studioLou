@@ -2,8 +2,9 @@
 
 import { useMemo, useState, useRef } from 'react'
 
-import type { NeighborhoodSpot } from './NeighborhoodMap'
-import { NeighborhoodMap } from './NeighborhoodMap'
+import { GreenpointMap, type MapSpot } from './GreenpointMap'
+
+type NeighborhoodSpot = MapSpot
 
 interface NeighborhoodGuideProps {
     spots: NeighborhoodSpot[]
@@ -42,6 +43,15 @@ export default function NeighborhoodGuide({ spots }: NeighborhoodGuideProps) {
                             return (
                                 <span
                                     key={spot.name}
+                                    role="button"
+                                    tabIndex={0}
+                                    onClick={() => handleSpotSelect(selectedSpot === spot.name ? null : spot.name)}
+                                    onKeyDown={(e) => {
+                                        if (e.key === 'Enter' || e.key === ' ') {
+                                            e.preventDefault()
+                                            handleSpotSelect(selectedSpot === spot.name ? null : spot.name)
+                                        }
+                                    }}
                                     onMouseEnter={() => {
                                         if (window.innerWidth >= 768) {
                                             setHoveredSpot(spot.name)
@@ -68,15 +78,17 @@ export default function NeighborhoodGuide({ spots }: NeighborhoodGuideProps) {
                 ))}
             </div>
             <div className="mt-6 w-full md:mt-0 md:self-start md:flex-shrink-0 md:w-[360px] lg:w-[400px] md:ml-10 lg:ml-14">
-                <NeighborhoodMap
-                    spots={spots}
-                    activeSpotName={hoveredSpot ?? undefined}
-                    selectedSpotName={selectedSpot}
-                    onSpotHoverChange={handleHoverChange}
-                    onSpotSelect={(spotName) => {
-                        handleSpotSelect(spotName)
-                    }}
-                />
+                <div className="mx-auto aspect-square w-full max-w-xl md:max-w-md lg:max-w-sm">
+                    <GreenpointMap
+                        spots={spots}
+                        studio="marker"
+                        activeSpot={hoveredSpot ?? selectedSpot}
+                        onSpotHover={(name) => {
+                            if (window.innerWidth >= 768) handleHoverChange(name)
+                        }}
+                        onSpotSelect={handleSpotSelect}
+                    />
+                </div>
             </div>
         </div>
     )
