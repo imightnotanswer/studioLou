@@ -1,6 +1,6 @@
 'use client'
 
-import { useMemo, useState, useRef } from 'react'
+import { useMemo, useState } from 'react'
 
 import { GreenpointMap, type MapSpot } from './GreenpointMap'
 
@@ -11,27 +11,18 @@ interface NeighborhoodGuideProps {
 }
 
 export default function NeighborhoodGuide({ spots }: NeighborhoodGuideProps) {
+    // hovered = a preview while the mouse is over a name or marker; pinned = clicked/tapped, stays until clicked again
     const [hoveredSpot, setHoveredSpot] = useState<string | null>(null)
-    const [selectedSpot, setSelectedSpot] = useState<string | null>(null)
-    const explicitlySelectedRef = useRef<string | null>(null)
+    const [pinnedSpot, setPinnedSpot] = useState<string | null>(null)
 
     const groupedSpots = useMemo(() => {
         const midpoint = Math.ceil(spots.length / 2)
         return [spots.slice(0, midpoint), spots.slice(midpoint)]
     }, [spots])
 
-    const handleHoverChange = (spotName: string | null) => {
-        setHoveredSpot(spotName)
-    }
-
-    const handleSpotSelect = (spotName: string | null) => {
-        setSelectedSpot(spotName)
-        explicitlySelectedRef.current = spotName
-        if (!spotName) {
-            setHoveredSpot(null)
-            explicitlySelectedRef.current = null
-        }
-    }
+    const canHover = () => window.matchMedia('(hover: hover)').matches
+    const togglePin = (name: string | null) => setPinnedSpot((cur) => (name === null || cur === name ? null : name))
+    const shown = hoveredSpot ?? pinnedSpot
 
     return (
         <div className="flex flex-col md:flex-row md:items-start md:gap-14">
@@ -39,34 +30,22 @@ export default function NeighborhoodGuide({ spots }: NeighborhoodGuideProps) {
                 {groupedSpots.map((column, columnIndex) => (
                     <div key={columnIndex} className="flex flex-col gap-y-2 min-w-[7.5rem] md:min-w-[8.5rem]">
                         {column.map((spot) => {
-                            const isActive = hoveredSpot === spot.name || selectedSpot === spot.name
+                            const isActive = shown === spot.name
                             return (
                                 <span
                                     key={spot.name}
                                     role="button"
                                     tabIndex={0}
-                                    onClick={() => handleSpotSelect(selectedSpot === spot.name ? null : spot.name)}
+                                    aria-pressed={pinnedSpot === spot.name}
+                                    onClick={() => togglePin(spot.name)}
                                     onKeyDown={(e) => {
                                         if (e.key === 'Enter' || e.key === ' ') {
                                             e.preventDefault()
-                                            handleSpotSelect(selectedSpot === spot.name ? null : spot.name)
+                                            togglePin(spot.name)
                                         }
                                     }}
-                                    onMouseEnter={() => {
-                                        if (window.innerWidth >= 768) {
-                                            setHoveredSpot(spot.name)
-                                            setSelectedSpot(spot.name)
-                                        }
-                                    }}
-                                    onMouseLeave={() => {
-                                        if (window.innerWidth >= 768) {
-                                            // Only clear if this spot wasn't explicitly selected via click
-                                            if (explicitlySelectedRef.current !== spot.name) {
-                                                setHoveredSpot(null)
-                                                setSelectedSpot(null)
-                                            }
-                                        }
-                                    }}
+                                    onMouseEnter={() => canHover() && setHoveredSpot(spot.name)}
+                                    onMouseLeave={() => setHoveredSpot(null)}
                                     className={`block transition-all duration-200 cursor-pointer ${isActive ? 'font-semibold text-olive' : 'font-normal text-brownDeep/80'
                                         }`}
                                 >
@@ -82,11 +61,9 @@ export default function NeighborhoodGuide({ spots }: NeighborhoodGuideProps) {
                     <GreenpointMap
                         spots={spots}
                         studio="marker"
-                        activeSpot={hoveredSpot ?? selectedSpot}
-                        onSpotHover={(name) => {
-                            if (window.innerWidth >= 768) handleHoverChange(name)
-                        }}
-                        onSpotSelect={handleSpotSelect}
+                        activeSpot={shown}
+                        onSpotHover={(name) => (name === null || canHover()) && setHoveredSpot(name)}
+                        onSpotSelect={togglePin}
                     />
                 </div>
             </div>
