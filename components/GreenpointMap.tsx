@@ -343,14 +343,14 @@ export function GreenpointMap({
                     if (!dragged.current) onSpotSelect?.(sp.name)
                   }}
                 >
-                  <circle cx={px(x)} cy={py(y)} r={16} fill="transparent" />
+                  <circle cx={px(x)} cy={py(y)} r={20} fill="transparent" />
                   <circle
                     cx={px(x)}
                     cy={py(y)}
-                    r={on ? 9 : 6.5}
+                    r={on ? 12 : 9}
                     fill={on ? BROWN : OLIVE}
                     stroke={LAND}
-                    strokeWidth={2.5}
+                    strokeWidth={3}
                   />
                 </g>
               )
@@ -379,7 +379,7 @@ export function GreenpointMap({
               if (studio === 'card') {
                 return (
                   <g>
-                    <circle cx={X} cy={Y} r={9} fill={BROWN} stroke={LAND} strokeWidth={3} />
+                    <circle cx={X} cy={Y} r={11} fill={BROWN} stroke={LAND} strokeWidth={3} />
                     {card}
                   </g>
                 )
@@ -394,16 +394,16 @@ export function GreenpointMap({
                     if (!dragged.current) setStudioPinned(true)
                   }}
                 >
-                  <circle cx={X} cy={Y} r={16} fill="transparent" />
-                  <circle cx={X} cy={Y} r={showCard ? 9 : 7} fill={BROWN} stroke={LAND} strokeWidth={3} />
+                  <circle cx={X} cy={Y} r={20} fill="transparent" />
+                  <circle cx={X} cy={Y} r={showCard ? 12 : 10} fill={BROWN} stroke={LAND} strokeWidth={3} />
                   {showCard ? (
                     <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" aria-label="Directions to Greenpoint Facialist, 960 Manhattan Ave, 4th floor">
                       {card}
                     </a>
                   ) : (
                     <text
-                      x={X + 13}
-                      y={Y - 8}
+                      x={X + 16}
+                      y={Y - 10}
                       fontSize={11}
                       fontWeight={600}
                       letterSpacing={1.4}
@@ -428,7 +428,7 @@ export function GreenpointMap({
                 const w = Math.max(textWidth(active.name, 15), textWidth('OPEN IN MAPS ↗', 10.5) + 20) + 36
                 const h = 50
                 const left = Math.min(Math.max(X - w / 2, box.x + 12), box.x + box.w - 12 - w)
-                const top = Y - h - 18 < box.y + 12 ? Y + 18 : Y - h - 18
+                const top = Y - h - 20 < box.y + 12 ? Y + 20 : Y - h - 20
                 return (
                   <a href={mapsLink(active)} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                     <g transform={`translate(${left} ${top})`}>
