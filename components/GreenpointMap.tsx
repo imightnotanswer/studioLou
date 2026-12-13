@@ -343,11 +343,11 @@ export function GreenpointMap({
                     if (!dragged.current) onSpotSelect?.(sp.name)
                   }}
                 >
-                  <circle cx={px(x)} cy={py(y)} r={20} fill="transparent" />
+                  <circle cx={px(x)} cy={py(y)} r={24} fill="transparent" />
                   <circle
                     cx={px(x)}
                     cy={py(y)}
-                    r={on ? 12 : 9}
+                    r={on ? 17 : 13}
                     fill={on ? BROWN : OLIVE}
                     stroke={LAND}
                     strokeWidth={3}
@@ -363,8 +363,8 @@ export function GreenpointMap({
               const showCard = studio === 'card' || studioHover || studioPinned
               // card above and to the right of the marker, kept inside the visible map
               const cardW = 196
-              const cardX = Math.min(Math.max(X + 18, box.x + 12), box.x + box.w - 12 - cardW)
-              const cardY = Y - 58 < box.y + 12 ? Y + 14 : Y - 58
+              const cardX = Math.min(Math.max(X + 22, box.x + 12), box.x + box.w - 12 - cardW)
+              const cardY = Y - 64 < box.y + 12 ? Y + 18 : Y - 64
               const card = (
                 <g transform={`translate(${cardX} ${cardY})`}>
                   <rect width={cardW} height={50} rx={25} fill={BROWN} />
@@ -379,7 +379,7 @@ export function GreenpointMap({
               if (studio === 'card') {
                 return (
                   <g>
-                    <circle cx={X} cy={Y} r={11} fill={BROWN} stroke={LAND} strokeWidth={3} />
+                    <circle cx={X} cy={Y} r={15} fill={BROWN} stroke={LAND} strokeWidth={3.5} />
                     {card}
                   </g>
                 )
@@ -394,16 +394,16 @@ export function GreenpointMap({
                     if (!dragged.current) setStudioPinned(true)
                   }}
                 >
-                  <circle cx={X} cy={Y} r={20} fill="transparent" />
-                  <circle cx={X} cy={Y} r={showCard ? 12 : 10} fill={BROWN} stroke={LAND} strokeWidth={3} />
+                  <circle cx={X} cy={Y} r={24} fill="transparent" />
+                  <circle cx={X} cy={Y} r={showCard ? 16 : 14} fill={BROWN} stroke={LAND} strokeWidth={3} />
                   {showCard ? (
                     <a href={DIRECTIONS_URL} target="_blank" rel="noopener noreferrer" aria-label="Directions to Greenpoint Facialist, 960 Manhattan Ave, 4th floor">
                       {card}
                     </a>
                   ) : (
                     <text
-                      x={X + 16}
-                      y={Y - 10}
+                      x={X + 20}
+                      y={Y - 13}
                       fontSize={11}
                       fontWeight={600}
                       letterSpacing={1.4}
@@ -428,7 +428,7 @@ export function GreenpointMap({
                 const w = Math.max(textWidth(active.name, 15), textWidth('OPEN IN MAPS ↗', 10.5) + 20) + 36
                 const h = 50
                 const left = Math.min(Math.max(X - w / 2, box.x + 12), box.x + box.w - 12 - w)
-                const top = Y - h - 20 < box.y + 12 ? Y + 20 : Y - h - 20
+                const top = Y - h - 24 < box.y + 12 ? Y + 24 : Y - h - 24
                 return (
                   <a href={mapsLink(active)} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()}>
                     <g transform={`translate(${left} ${top})`}>
