@@ -13,7 +13,7 @@ export default function HomeViewport() {
           imageSrc={blackandwhite.src}
           focusY={0.68}
           distortionStrength={0.28}
-          brushRadius={30}
+          brushRadius={16}
           waveSpeed={1.0}
         />
 
