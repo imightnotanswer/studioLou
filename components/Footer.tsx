@@ -5,10 +5,10 @@ import { IMNALogo } from './IMNALogo'
 
 export function Footer() {
   return (
-    <footer className="bg-cream py-0 md:py-8 border-t border-brownDeep/10 shadow-[0_-1px_2px_0_rgb(68,10,9,0.05)] relative pb-0 md:pb-0">
+    <footer className="bg-cream pt-3 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:py-8 border-t border-brownDeep/10 shadow-[0_-1px_2px_0_rgb(68,10,9,0.05)] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-0 md:py-0">
         <div className="text-center text-brownDeep">
-          <div className="flex flex-col items-center justify-center gap-0 md:flex-row md:gap-6 text-xs md:text-base leading-tight md:leading-relaxed">
+          <div className="flex flex-row items-center justify-center gap-3 md:gap-6 text-xs md:text-base leading-tight md:leading-relaxed">
             <a
               href="mailto:hello@greenpointfacialist.com"
               className="hover:text-olive transition-colors duration-200"
@@ -16,16 +16,17 @@ export function Footer() {
               hello@greenpointfacialist.com
             </a>
             <span className="hidden md:inline">|</span>
-            <span>Greenpoint, Brooklyn</span>
-            <span className="hidden md:inline">|</span>
+            <span className="hidden md:inline">Greenpoint, Brooklyn</span>
+            <span aria-hidden="true" className="text-brownDeep/30 md:text-brownDeep">|</span>
             <Link
               href="https://instagram.com/greenpointfacialist"
               target="_blank"
               rel="noopener noreferrer"
+              aria-label="Instagram: @greenpointfacialist"
               className="hover:text-olive transition-colors duration-200 inline-flex items-center gap-2"
             >
               <svg
-                className="w-6 h-6 md:w-5 md:h-5"
+                className="w-5 h-5"
                 fill="currentColor"
                 viewBox="0 0 24 24"
                 aria-hidden="true"
@@ -40,14 +41,14 @@ export function Footer() {
             </Link>
           </div>
           {/* Mobile: Logo underneath Instagram */}
-          <div className="md:hidden mt-4 flex justify-center">
+          <div className="md:hidden mt-2 flex justify-center">
             <a
               href="https://www.imightnotanswer.com"
               target="_blank"
               rel="noopener noreferrer"
               className="hover:opacity-50 transition-opacity duration-200 opacity-30"
             >
-              <IMNALogo variant="horizontal" className="w-36 h-9" />
+              <IMNALogo variant="horizontal" className="w-28 h-7" />
             </a>
           </div>
         </div>
