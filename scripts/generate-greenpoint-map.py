@@ -87,14 +87,19 @@ CLASS = {
 }
 streets = {'major': [], 'mid': [], 'minor': []}
 named = {}
+named_rank = {}
 for e in d['elements']:
     t = e.get('tags', {})
     if 'highway' not in t or e['type'] != 'way': continue
     g = line(e).intersection(frame.buffer(20))
     if g.is_empty: continue
-    streets[CLASS.get(t['highway'], 'minor')].append(g)
+    cls = CLASS.get(t['highway'], 'minor')
+    streets[cls].append(g)
     if t.get('name'):
         named.setdefault(t['name'], []).append(g)
+        if t['highway'] not in ('motorway', 'motorway_link', 'trunk_link', 'primary_link'):
+            rank = 1 if cls in ('major', 'mid') else 2
+            named_rank[t['name']] = min(named_rank.get(t['name'], 9), rank)
 
 def path(geom, close):
     out = []
@@ -161,5 +166,28 @@ for name, near in [('Manhattan Avenue', (studio[0], studio[1] + 150)), ('Greenpo
                    ('McGuinness Boulevard', (studio[0] + 120, studio[1] - 100))]:
     r = street_angle(name, near)
     if r: data['streetLabels'][name] = [round(v, 1) for v in r]
+# street names for the zoomed-in map: spaced along each named street, rank 1 = bigger streets
+def abbreviate(n):
+    for a, b in [(' Avenue', ' Ave'), (' Street', ' St'), (' Boulevard', ' Blvd'), (' Place', ' Pl'),
+                 (' Expressway', ' Expy'), (' Parkway', ' Pkwy'), (' Road', ' Rd'), (' Bridge', ' Br'), ('North ', 'N ')]:
+        n = n.replace(a, b)
+    return n
+names = []
+for name, rank in named_rank.items():
+    m = unary_union(named[name]).intersection(frame.buffer(-6))
+    m = linemerge(m) if m.geom_type == 'MultiLineString' else m
+    for g in getattr(m, 'geoms', [m]):
+        if g.geom_type != 'LineString' or g.length < 40: continue
+        step = 170
+        n = max(1, int(g.length // step))
+        for i in range(n):
+            s0 = (i + 0.5) * g.length / n
+            a, b = g.interpolate(max(0, s0 - 8)), g.interpolate(min(g.length, s0 + 8))
+            ang = math.degrees(math.atan2(b.y - a.y, b.x - a.x))
+            if ang > 90: ang -= 180
+            if ang < -90: ang += 180
+            p = g.interpolate(s0)
+            names.append([abbreviate(name).upper(), round(p.x, 1), round(p.y, 1), round(ang, 1), rank])
+data['streetNames'] = names
 json.dump(data, open(out, 'w'))
 print({k: (len(v) if isinstance(v, str) else v) for k, v in data.items()})
