@@ -11,7 +11,7 @@ interface DurationOption {
 interface ServiceCardProps {
   id?: string
   title: string
-  duration: string
+  duration?: string
   tagline?: string
   subnote?: React.ReactNode
   description: string | React.ReactNode
@@ -84,9 +84,11 @@ export function ServiceCard({
     >
       <div className="flex justify-between items-start gap-4 mb-4">
         <h3 className="font-heading text-xl md:text-2xl text-brownDeep font-bold">{title}</h3>
-        <span className="text-orangeBurnt font-accent text-sm md:text-base font-medium text-right whitespace-nowrap">
-          {duration}
-        </span>
+        {duration && (
+          <span className="text-orangeBurnt font-accent text-sm md:text-base font-medium text-right whitespace-nowrap">
+            {duration}
+          </span>
+        )}
       </div>
       {tagline && <p className="text-brownDeep/80 italic leading-relaxed">{tagline}</p>}
       {subnote && <p className="text-brownDeep/80 text-sm leading-relaxed -mt-2">{subnote}</p>}
