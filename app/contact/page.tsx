@@ -1,8 +1,8 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import dynamic from 'next/dynamic'
 
 import studioImg from '@/app/assets/studio.jpg'
+import { GreenpointMap } from '@/components/GreenpointMap'
 
 export const metadata = {
   title: 'Contact | Greenpoint Facialist',
@@ -10,21 +10,6 @@ export const metadata = {
     'Visit Greenpoint Facialist at 960 Manhattan Ave, 4th Floor, Brooklyn (inside Held Space), or get in touch at hello@greenpointfacialist.com.',
   alternates: { canonical: '/contact' },
 }
-
-const NeighborhoodMap = dynamic(
-  () => import('@/components/NeighborhoodMap').then((mod) => mod.NeighborhoodMap),
-  { ssr: false }
-)
-
-const heldspaceSpot = [
-  {
-    name: 'Held Space',
-    address: '960 Manhattan Ave 4th Fl, Brooklyn, NY 11222',
-    lat: 40.732062,
-    lng: -73.9542784,
-    url: 'https://share.google/8vCyjbnOiNXOzlrXu',
-  },
-]
 
 export default function ContactPage() {
   return (
@@ -105,7 +90,7 @@ export default function ContactPage() {
           <div className="flex justify-center lg:mt-16 xl:mt-20">
             <div className="w-full max-w-[360px]">
               <div className="relative h-[480px] rounded-[2rem] overflow-hidden">
-                <NeighborhoodMap spots={heldspaceSpot} enableMarkerLinks />
+                <GreenpointMap showDirections />
               </div>
             </div>
           </div>
