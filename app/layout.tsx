@@ -2,11 +2,19 @@ import type { Metadata } from 'next'
 import { SpeedInsights } from '@vercel/speed-insights/next'
 import './globals.css'
 import { Layout } from '@/components/Layout'
-import { presicav, acmeGothic, accent } from './fonts'
+import { presicav, acmeGothic, figtree } from './fonts'
+import { SITE_DESCRIPTION, SITE_NAME, SITE_URL, businessJsonLd } from '@/lib/siteMeta'
 
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
   title: 'Greenpoint Facialist | Facial Studio in Greenpoint, Brooklyn',
-  description: 'Intentional skincare treatments blending botanical care with clinical results. Located in Greenpoint, Brooklyn.',
+  description: SITE_DESCRIPTION,
+  openGraph: {
+    type: 'website',
+    siteName: SITE_NAME,
+    locale: 'en_US',
+  },
+  twitter: { card: 'summary_large_image' },
 }
 
 export default function RootLayout({
@@ -28,8 +36,12 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://app.squareup.com" />
       </head>
       <body
-        className={`${presicav.variable} ${acmeGothic.variable} ${accent.variable}`}
+        className={`${presicav.variable} ${acmeGothic.variable} ${figtree.variable}`}
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(businessJsonLd) }}
+        />
         <Layout>
           {children}
         </Layout>

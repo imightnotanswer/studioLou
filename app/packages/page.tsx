@@ -6,6 +6,7 @@ export const metadata = {
   title: 'Packages | Greenpoint Facialist',
   description:
     'Facial packages at Greenpoint Facialist: the Restore Nano Infusion Series and The Foundation Facial Series.',
+  alternates: { canonical: '/packages' },
 }
 
 export default function PackagesPage() {
